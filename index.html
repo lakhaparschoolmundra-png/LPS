@@ -4,31 +4,44 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>LPS</title>
-  <meta name="application-name" content="LPS">
-  <meta name="apple-mobile-web-app-title" content="LPS">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="mobile-web-app-capable" content="yes">
   <meta name="theme-color" content="#17376e">
   <link rel="manifest" href="manifest.json">
   <link rel="icon" type="image/png" href="logo.png">
-  <link rel="apple-touch-icon" href="logo.png">
+  <link rel="preconnect" href="https://script.google.com">
+  <link rel="preconnect" href="https://script.googleusercontent.com">
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
-    html, body { width: 100%; height: 100%; overflow: hidden; background: #17376e; }
-    iframe { width: 100%; height: 100%; border: none; display: block; }
+    html, body { width: 100vw; height: 100vh; overflow: hidden; background: #17376e; font-family: sans-serif; }
+    #splash {
+      position: fixed; inset: 0; background: #17376e;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      color: #ffffff; z-index: 10; transition: opacity 0.2s ease; pointer-events: none;
+    }
+    #splash img { width: 80px; height: 80px; border-radius: 50%; background: #ffffff; padding: 4px; margin-bottom: 10px; }
+    iframe { position: fixed; inset: 0; width: 100vw; height: 100vh; border: none; z-index: 5; }
   </style>
 </head>
 <body>
+  <div id="splash">
+    <img src="logo.png" alt="LPS">
+    <div style="font-size: 15px; font-weight: bold;">શ્રી લાખાપર પ્રાથમિક શાળા</div>
+  </div>
+
   <iframe 
+    id="appFrame"
     src="https://script.google.com/macros/s/AKfycbz2abALDXa2r0WptgNgSqINmdjZxPM-6asXxcVTfT1lc8Kp2npDtuD-ZUGIpOomPp0Bmw/exec" 
-    allow="camera; microphone; geolocation; clipboard-read; clipboard-write">
+    allow="camera; microphone; geolocation; clipboard-read; clipboard-write"
+    onload="hideSplash()">
   </iframe>
 
   <script>
+    function hideSplash() {
+      const s = document.getElementById('splash');
+      if (s) { s.style.opacity = '0'; setTimeout(() => s.remove(), 200); }
+    }
+    setTimeout(hideSplash, 1500);
     if ('serviceWorker' in navigator) {
-      window.addEventListener('load', () => {
-        navigator.serviceWorker.register('sw.js').catch(() => {});
-      });
+      navigator.serviceWorker.register('sw.js').catch(() => {});
     }
   </script>
 </body>
