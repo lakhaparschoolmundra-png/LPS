@@ -15,7 +15,7 @@
     * { margin: 0; padding: 0; box-sizing: border-box; }
     html, body {
       width: 100vw; height: 100vh; overflow: hidden;
-      background: #f8fafc;
+      background: #091730;
       font-family: 'Noto Sans Gujarati', sans-serif;
     }
 
@@ -23,10 +23,9 @@
       position: fixed; inset: 0;
       background: radial-gradient(circle at center, #163466 0%, #091730 100%);
       display: flex; flex-direction: column; align-items: center; justify-content: center;
-      z-index: 20; transition: opacity 0.3s ease;
+      z-index: 20; transition: opacity 0.35s ease;
     }
 
-    /* મોટા લોગો અને સૂર્યપ્રકાશ બોર્ડરનું કન્ટેનર (નીચે 58px નું પૂરતું અંતર રાખ્યું છે) */
     .solar-container {
       position: relative;
       width: 260px; height: 260px;
@@ -34,7 +33,6 @@
       margin-bottom: 58px;
     }
 
-    /* સૂર્યના તેજ જેવો બહારનો પ્રકાશ */
     .sun-corona {
       position: absolute;
       inset: -30px;
@@ -42,11 +40,10 @@
       background: radial-gradient(circle, rgba(255, 223, 100, 0.95) 48%, rgba(251, 191, 36, 0.48) 64%, transparent 76%);
       opacity: 0;
       transform: scale(0.6);
-      animation: solarFlash 1.1s ease-out 1.1s forwards;
+      animation: solarFlash 1.1s ease-out 1.1s forwards, pulseGlow 2s ease-in-out 2.2s infinite;
       pointer-events: none;
     }
 
-    /* બોર્ડર પર પ્રકાશની તરંગ */
     .sun-ring {
       position: absolute;
       inset: -4px;
@@ -59,7 +56,6 @@
       pointer-events: none;
     }
 
-    /* શરૂઆતમાં સાવ 0 (શૂન્ય બિંદુ) સાઇઝમાં રહેશે અને પછી મોટો થશે */
     #splash img {
       width: 255px; height: 255px;
       border-radius: 50%;
@@ -75,7 +71,6 @@
         logoBorderGlow 0.85s ease-out 1.1s forwards;
     }
 
-    /* સૂર્યપ્રકાશ બોર્ડરથી ઘણું નીચે શાળાનું નામ */
     .school-title {
       font-size: 24px;
       font-weight: 800;
@@ -93,27 +88,13 @@
         goldSweep 1.3s ease-in-out 1.85s infinite;
     }
 
-    /* 1. શૂન્ય બિંદુ (scale 0) થી ધીમે ધીમે વિશાળ (scale 1) બને */
     @keyframes pointToFull {
-      0% {
-        transform: scale(0);
-        opacity: 0;
-      }
-      15% {
-        transform: scale(0.08);
-        opacity: 1;
-      }
-      85% {
-        transform: scale(1.03);
-        opacity: 1;
-      }
-      100% {
-        transform: scale(1);
-        opacity: 1;
-      }
+      0% { transform: scale(0); opacity: 0; }
+      15% { transform: scale(0.08); opacity: 1; }
+      85% { transform: scale(1.03); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
     }
 
-    /* 2. મોટો થયા પછી બોર્ડર પર સૂર્યપ્રકાશનો ઝબકારો */
     @keyframes logoBorderGlow {
       0% { box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5); }
       45% { box-shadow: 0 0 38px 14px rgba(253, 224, 71, 0.95), 0 0 75px 28px rgba(245, 158, 11, 0.7); }
@@ -123,7 +104,12 @@
     @keyframes solarFlash {
       0% { opacity: 0; transform: scale(0.75); }
       35% { opacity: 1; transform: scale(1.14); }
-      100% { opacity: 0.45; transform: scale(1.02); }
+      100% { opacity: 0.55; transform: scale(1.03); }
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% { opacity: 0.5; transform: scale(1.02); }
+      50% { opacity: 0.85; transform: scale(1.08); }
     }
 
     @keyframes ringBurst {
@@ -143,7 +129,7 @@
 
     iframe {
       position: fixed; inset: 0; width: 100vw; height: 100vh;
-      border: none; z-index: 5; background: #f8fafc;
+      border: none; z-index: 5; background: #091730;
     }
   </style>
 </head>
@@ -161,18 +147,41 @@
     id="appFrame"
     src="https://script.google.com/macros/s/AKfycbz2abALDXa2r0WptgNgSqINmdjZxPM-6asXxcVTfT1lc8Kp2npDtuD-ZUGIpOomPp0Bmw/exec" 
     allow="camera; microphone; geolocation; clipboard-read; clipboard-write"
-    importance="high">
+    onload="onAppReady()">
   </iframe>
 
   <script>
-    // ૨.૭ સેકન્ડમાં એનિમેશન પૂરું થતા જ તરત મેન પેજ ખુલી જશે
+    let animDone = false;
+    let appReady = false;
+
+    // એનિમેશન પૂરું થવા માટે ૨.૬ સેકન્ડ
     setTimeout(() => {
-      const s = document.getElementById('splash');
-      if (s) {
-        s.style.opacity = '0';
-        setTimeout(() => s.remove(), 300);
+      animDone = true;
+      revealIfReady();
+    }, 2600);
+
+    // પાછળ Google Apps Script પૂરી લોડ થાય ત્યારે જ ચાલશે
+    function onAppReady() {
+      appReady = true;
+      // અંદરનું HTML રેન્ડર થવા માટે માત્ર 300ms આપીને તરત પડદો હટાવશે
+      setTimeout(revealIfReady, 300);
+    }
+
+    function revealIfReady() {
+      if (animDone && appReady) {
+        const s = document.getElementById('splash');
+        if (s) {
+          s.style.opacity = '0';
+          setTimeout(() => s.remove(), 350);
+        }
       }
-    }, 2700);
+    }
+
+    // સુરક્ષા ખાતર: જો ક્યારેય નેટ ખૂબ ધીમું હોય તો મહત્તમ 7 સેકન્ડમાં ખુલી જશે
+    setTimeout(() => {
+      appReady = true;
+      revealIfReady();
+    }, 7000);
 
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.register('sw.js').catch(() => {});
